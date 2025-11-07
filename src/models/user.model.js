@@ -20,11 +20,15 @@ const userSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
+  imageUrl: {
+    type: String,
+    default: null
+  },
   createdAt: {
     type: Date,
     default: Date.now
   }
-});
+})
 
 // Hash password sebelum disimpan
 userSchema.pre('save', async function (next) {

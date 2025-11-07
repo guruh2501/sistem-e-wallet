@@ -1,100 +1,157 @@
-const express = require('express');
-const router = express.Router();
-const transactionController = require('../controllers/transaction.controller');
-const auth = require('../middleware/auth.middleware');
+const express = require('express')
+const router = express.Router()
+const transactionController = require('../controllers/transaction.controller')
+const auth = require('../middleware/auth.middleware')
 
 /**
  * @swagger
- * /balance:
+ * /api/payment/balance:
  *   get:
  *     tags:
  *       - Transaction
- *     summary: Cek saldo (alias)
+ *     summary: Cek saldo
+ *     description: Endpoint untuk mengecek saldo pengguna
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Berhasil mendapatkan saldo
- */
-router.get('/balance', auth, transactionController.getBalanceAlias);
-
-/**
- * @swagger
- * /topup:
- *   post:
- *     tags:
- *       - Transaction
- *     summary: Top up saldo (alias)
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [amount]
- *             properties:
- *               amount:
- *                 type: number
- *     responses:
- *       200:
- *         description: Top up berhasil
- */
-router.post('/topup', auth, transactionController.topUpAlias);
-
-/**
- * @swagger
- * /transaction:
- *   post:
- *     tags:
- *       - Transaction
- *     summary: Buat transaksi umum
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required: [type, amount]
- *             properties:
- *               type:
- *                 type: string
- *               amount:
- *                 type: number
- *               details:
- *                 type: object
- *     responses:
- *       200:
- *         description: Transaksi diproses
- */
-router.post('/', auth, transactionController.createTransaction);
-
-/**
- * @swagger
- * /transaction/history:
- *   get:
- *     tags:
- *       - Transaction
- *     summary: Riwayat transaksi
- *     description: Endpoint untuk melihat riwayat transaksi
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Berhasil mendapatkan riwayat transaksi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     balance:
+ *                       type: number
  *       401:
  *         description: Tidak terautentikasi
  *       500:
  *         description: Server error
  */
-router.get('/history', auth, transactionController.getTransactionHistory);
+router.get('/balance', auth, transactionController.getBalanceAlias)
 
 /**
  * @swagger
- * /transaction/pulsa:
+ * /api/payment/topup:
+ *   post:
+ *     tags:
+ *       - Transaction
+ *     summary: Top up saldo
+ *     description: Endpoint untuk menambah saldo pengguna
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - amount
+ *             properties:
+ *               amount:
+ *                 type: number
+ *                 description: Jumlah top up
+ *                 minimum: 1
+ *     responses:
+ *       200:
+ *         description: Top up berhasil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     balance:
+ *                       type: number
+ *                     transactionId:
+ *                       type: string
+ *       400:
+ *         description: Jumlah top up harus > 0
+ *       401:
+ *         description: Tidak terautentikasi
+ *       500:
+ *         description: Server error
+ */
+router.post('/topup', auth, transactionController.topUpAlias)
+
+/**
+ * @swagger
+ * /api/payment/transaction:
+ *   post:
+ *     tags:
+ *       - Transaction
+ *     summary: Buat transaksi umum
+ *     description: Endpoint untuk membuat transaksi umum
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - type
+ *               - amount
+ *             properties:
+ *               type:
+ *                 type: string
+ *                 description: Tipe transaksi
+ *               amount:
+ *                 type: number
+ *                 description: Jumlah transaksi
+ *                 minimum: 1
+ *               details:
+ *                 type: object
+ *                 description: Detail tambahan transaksi
+ *     responses:
+ *       200:
+ *         description: Transaksi berhasil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     transaction:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         type:
+ *                           type: string
+ *                         amount:
+ *                           type: number
+ *                         details:
+ *                           type: object
+ *                         status:
+ *                           type: string
+ *       400:
+ *         description: Data transaksi tidak valid atau saldo tidak cukup
+ *       401:
+ *         description: Tidak terautentikasi
+ *       500:
+ *         description: Server error
+ */
+router.post('/transaction', auth, transactionController.createTransaction)
+
+/**
+ * @swagger
+ * /api/payment/transaction/pulsa:
  *   post:
  *     tags:
  *       - Transaction
@@ -118,9 +175,36 @@ router.get('/history', auth, transactionController.getTransactionHistory);
  *               amount:
  *                 type: number
  *                 description: Nominal pulsa
+ *                 minimum: 1
  *     responses:
  *       200:
  *         description: Transaksi berhasil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     transaction:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         type:
+ *                           type: string
+ *                         amount:
+ *                           type: number
+ *                         details:
+ *                           type: object
+ *                         status:
+ *                           type: string
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
  *       400:
  *         description: Data tidak valid atau saldo tidak cukup
  *       401:
@@ -128,11 +212,11 @@ router.get('/history', auth, transactionController.getTransactionHistory);
  *       500:
  *         description: Server error
  */
-router.post('/pulsa', auth, transactionController.buyPulsa);
+router.post('/transaction/pulsa', auth, transactionController.buyPulsa)
 
 /**
  * @swagger
- * /transaction/game-voucher:
+ * /api/payment/transaction/game-voucher:
  *   post:
  *     tags:
  *       - Transaction
@@ -160,9 +244,36 @@ router.post('/pulsa', auth, transactionController.buyPulsa);
  *               amount:
  *                 type: number
  *                 description: Harga voucher
+ *                 minimum: 1
  *     responses:
  *       200:
  *         description: Transaksi berhasil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     transaction:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         type:
+ *                           type: string
+ *                         amount:
+ *                           type: number
+ *                         details:
+ *                           type: object
+ *                         status:
+ *                           type: string
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
  *       400:
  *         description: Data tidak valid atau saldo tidak cukup
  *       401:
@@ -170,6 +281,54 @@ router.post('/pulsa', auth, transactionController.buyPulsa);
  *       500:
  *         description: Server error
  */
-router.post('/game-voucher', auth, transactionController.buyGameVoucher);
+router.post('/transaction/game-voucher', auth, transactionController.buyGameVoucher)
 
-module.exports = router;
+/**
+ * @swagger
+ * /api/payment/transaction/history:
+ *   get:
+ *     tags:
+ *       - Transaction
+ *     summary: Riwayat transaksi
+ *     description: Endpoint untuk melihat riwayat transaksi pengguna
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Berhasil mendapatkan riwayat transaksi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     transactions:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           id:
+ *                             type: string
+ *                           type:
+ *                             type: string
+ *                           amount:
+ *                             type: number
+ *                           details:
+ *                             type: object
+ *                           status:
+ *                             type: string
+ *                           createdAt:
+ *                             type: string
+ *                             format: date-time
+ *       401:
+ *         description: Tidak terautentikasi
+ *       500:
+ *         description: Server error
+ */
+router.get('/transaction/history', auth, transactionController.getTransactionHistory)
+
+module.exports = router

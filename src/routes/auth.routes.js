@@ -1,10 +1,10 @@
-const express = require('express');
-const router = express.Router();
-const authController = require('../controllers/auth.controller');
+const express = require('express')
+const router = express.Router()
+const authController = require('../controllers/auth.controller')
 
 /**
  * @swagger
- * /register:
+ * /api/auth/register:
  *   post:
  *     tags:
  *       - Module Membership
@@ -35,16 +35,39 @@ const authController = require('../controllers/auth.controller');
  *     responses:
  *       201:
  *         description: Registrasi berhasil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     user:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         username:
+ *                           type: string
+ *                         email:
+ *                           type: string
+ *                         balance:
+ *                           type: number
+ *                     token:
+ *                       type: string
  *       400:
  *         description: Data tidak valid atau pengguna sudah ada
  *       500:
  *         description: Server error
  */
-router.post('/register', authController.register);
+router.post('/register', authController.register)
 
 /**
  * @swagger
- * /login:
+ * /api/auth/login:
  *   post:
  *     tags:
  *       - Module Membership
@@ -70,13 +93,36 @@ router.post('/register', authController.register);
  *     responses:
  *       200:
  *         description: Login berhasil
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 status:
+ *                   type: string
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     user:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: string
+ *                         username:
+ *                           type: string
+ *                         email:
+ *                           type: string
+ *                         balance:
+ *                           type: number
+ *                     token:
+ *                       type: string
  *       401:
  *         description: Kredensial tidak valid
  *       500:
  *         description: Server error
  */
-router.post('/login', authController.login);
+router.post('/login', authController.login)
 
 
 
-module.exports = router;
+module.exports = router

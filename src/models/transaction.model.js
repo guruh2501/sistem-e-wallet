@@ -8,7 +8,6 @@ const transactionSchema = new mongoose.Schema({
   },
   type: {
     type: String,
-    enum: ['TOPUP', 'PULSA', 'GAME_VOUCHER', 'TRANSFER'],
     required: true
   },
   amount: {
@@ -30,6 +29,6 @@ const transactionSchema = new mongoose.Schema({
     type: Date,
     default: Date.now
   }
-});
+})
 
 module.exports = mongoose.model('Transaction', transactionSchema)

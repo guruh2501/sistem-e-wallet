@@ -4,7 +4,7 @@ const jwt = require('jsonwebtoken')
 // Generate JWT Token
 const generateToken = (userId) => {
     return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '24h' })
-};
+}
 
 // Register User
 exports.register = async (req, res) => {
@@ -55,10 +55,10 @@ exports.register = async (req, res) => {
 // Login User
 exports.login = async (req, res) => {
     try {
-        const { username, password } = req.body;
+        const { username, password } = req.body
 
         // Find user
-        const user = await User.findOne({ username });
+        const user = await User.findOne({ username })
         if (!user) {
             return res.status(401).json({
                 status: 'error',
@@ -67,7 +67,7 @@ exports.login = async (req, res) => {
         }
 
         // Check password
-        const isPasswordValid = await user.comparePassword(password);
+        const isPasswordValid = await user.comparePassword(password)
         if (!isPasswordValid) {
             return res.status(401).json({
                 status: 'error',
@@ -76,7 +76,7 @@ exports.login = async (req, res) => {
         }
 
         // Generate token
-        const token = generateToken(user._id);
+        const token = generateToken(user._id)
 
         res.json({
             status: 'success',
